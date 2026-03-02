@@ -4,7 +4,7 @@ function App() {
       {/**left side bar */}
       <aside className="w-64 bg-slate-900 text-slate-300 flex flex-col border-r border-slate-700">
         <div className="p-6 text-white font-bold text-xl border-b border-slate-800">
-          TaskFlow
+          JobSeeker
         </div>
         <nav className="flex-1 p-4 space-y-2">
           {/* add navigation items here next */}
