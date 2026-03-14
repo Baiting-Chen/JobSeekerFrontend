@@ -24,7 +24,7 @@ export default function Home() {
   return (
     <>
       {/**Header part*/}
-      <div>
+      {/* <div>
         <header className="flex h-16 flex-1 justify-between border-b border-slate-100">
           <div>
             <h2 className="text-2xl font-semibold text-slate-800">Dashboard</h2>
@@ -36,10 +36,10 @@ export default function Home() {
             U
           </button>
         </header>
-      </div>
+      </div> */}
 
       {/**statics displaying part */}
-      <div className="mt-10 flex w-full gap-2 border-b border-slate-100">
+      <div className="mt-5 flex w-full gap-2 border-b border-slate-100">
         {statCards.map((item, index) => {
           return (
             <StatCard
