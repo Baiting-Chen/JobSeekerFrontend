@@ -1,4 +1,5 @@
 interface ApplicationTable {
+  url: string;
   company: string;
   position: string;
   salary: string;
@@ -36,7 +37,7 @@ export function ApplicationTable({ applications }: ApplicationTableProps) {
         <tbody className="divide-y divide-slate-100">
           {applications.map((app, index) => (
             <tr
-              key={`${app.company}-${index}`}
+              key={`${app.url}`}
               className="transition-colors hover:bg-slate-50/50"
             >
               <td className="px-6 py-4 font-medium text-slate-900">
