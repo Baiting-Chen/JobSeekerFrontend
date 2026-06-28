@@ -5,6 +5,22 @@ import type { Application } from "@/components/ApplicationTable";
 
 const API_BASE = "http://localhost:3001/api/v1";
 
+interface CheckIssue {
+  type: string;
+  description: string;
+}
+
+interface CheckResult {
+  passed: boolean;
+  severity: "none" | "minor" | "major";
+  issues: CheckIssue[];
+}
+
+interface CoverLetterCacheEntry {
+  content: string;
+  check: CheckResult;
+}
+
 interface CoverLetterCardProps {
   hasResume: boolean;
 }
@@ -15,8 +31,9 @@ export function CoverLetterCard({ hasResume }: CoverLetterCardProps) {
   const [selectedAppId, setSelectedAppId] = useState<string>("");
   const [isGenerating, setIsGenerating] = useState(false);
   const [content, setContent] = useState<string | null>(null);
+  const [check, setCheck] = useState<CheckResult | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [cache, setCache] = useState<Record<string, string>>({});
+  const [cache, setCache] = useState<Record<string, CoverLetterCacheEntry>>({});
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
@@ -32,13 +49,16 @@ export function CoverLetterCard({ hasResume }: CoverLetterCardProps) {
   }, [authFetch]);
 
   useEffect(() => {
-    setContent(cache[selectedAppId] ?? null);
+    const cached = cache[selectedAppId] ?? null;
+    setContent(cached?.content ?? null);
+    setCheck(cached?.check ?? null);
     setError(null);
   }, [selectedAppId]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const generate = async (force = false) => {
     if (!selectedAppId) return;
     setContent(null);
+    setCheck(null);
     setError(null);
     setIsGenerating(true);
     try {
@@ -51,8 +71,10 @@ export function CoverLetterCard({ hasResume }: CoverLetterCardProps) {
         throw new Error(data.error ?? data.message ?? "Generation failed.");
       }
       const data = await res.json();
-      setCache((prev) => ({ ...prev, [selectedAppId]: data.content }));
+      const entry: CoverLetterCacheEntry = { content: data.content, check: data.check };
+      setCache((prev) => ({ ...prev, [selectedAppId]: entry }));
       setContent(data.content);
+      setCheck(data.check);
     } catch (err) {
       setError((err as Error).message);
     } finally {
@@ -66,6 +88,13 @@ export function CoverLetterCard({ hasResume }: CoverLetterCardProps) {
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   };
+
+  const checkBannerStyle =
+    check?.severity === "major"
+      ? "border-red-200 bg-red-50 text-red-700"
+      : check?.severity === "minor"
+        ? "border-amber-200 bg-amber-50 text-amber-700"
+        : "border-green-200 bg-green-50 text-green-700";
 
   return (
     <div className="rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
@@ -112,6 +141,30 @@ export function CoverLetterCard({ hasResume }: CoverLetterCardProps) {
 
       {content && (
         <div className="mt-6">
+          {check && (
+            <div className={`mb-4 rounded-xl border px-4 py-3 ${checkBannerStyle}`}>
+              <p className="mb-1 text-xs font-semibold uppercase tracking-wide">
+                Safety Check — {check.severity === "none" ? "Passed" : check.severity === "minor" ? "Minor issues" : "Major issues"}
+              </p>
+              {check.issues.length > 0 && (
+                <ul className="mt-1 space-y-0.5">
+                  {check.issues.map((issue, i) => (
+                    <li key={i} className="text-sm">· {issue.description}</li>
+                  ))}
+                </ul>
+              )}
+              {!check.passed && (
+                <button
+                  onClick={() => generate(true)}
+                  disabled={isGenerating}
+                  className="mt-2 rounded-lg border border-current/30 px-3 py-1 text-xs font-medium transition-colors hover:bg-black/5 disabled:opacity-50"
+                >
+                  Regenerate
+                </button>
+              )}
+            </div>
+          )}
+
           <div className="mb-3 flex items-center justify-between">
             <p className="text-xs font-semibold tracking-wide text-slate-400 uppercase">
               Cover Letter
@@ -123,16 +176,18 @@ export function CoverLetterCard({ hasResume }: CoverLetterCardProps) {
               >
                 {copied ? "Copied!" : "Copy"}
               </button>
-              <button
-                onClick={() => generate(true)}
-                disabled={isGenerating}
-                className="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-600 transition-colors hover:bg-slate-50 disabled:opacity-50"
-              >
-                Regenerate
-              </button>
+              {check?.passed && (
+                <button
+                  onClick={() => generate(true)}
+                  disabled={isGenerating}
+                  className="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-600 transition-colors hover:bg-slate-50 disabled:opacity-50"
+                >
+                  Regenerate
+                </button>
+              )}
             </div>
           </div>
-          <pre className="max-h-[32rem] overflow-y-auto rounded-xl bg-slate-50 p-5 text-sm leading-relaxed whitespace-pre-wrap text-slate-700">
+          <pre className="max-h-128 overflow-y-auto rounded-xl bg-slate-50 p-5 text-sm leading-relaxed whitespace-pre-wrap text-slate-700">
             {content}
           </pre>
         </div>

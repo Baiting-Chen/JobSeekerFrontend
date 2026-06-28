@@ -14,6 +14,7 @@ export function ResumeUploadCard({ onResumeChange }: ResumeUploadCardProps) {
   const [resumeText, setResumeText] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isUploading, setIsUploading] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -34,6 +35,22 @@ export function ResumeUploadCard({ onResumeChange }: ResumeUploadCardProps) {
       }
     })();
   }, [authFetch, onResumeChange]);
+
+  const handleDelete = async () => {
+    setError(null);
+    setSuccessMessage(null);
+    setIsDeleting(true);
+    try {
+      await authFetch(`${API_BASE}/users/me/resume`, { method: "DELETE" });
+      setResumeFileName(null);
+      setResumeText(null);
+      onResumeChange?.(false);
+    } catch (err) {
+      setError((err as Error).message);
+    } finally {
+      setIsDeleting(false);
+    }
+  };
 
   const handleFileChange = async (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -126,17 +143,28 @@ export function ResumeUploadCard({ onResumeChange }: ResumeUploadCardProps) {
           onChange={handleFileChange}
           disabled={isUploading}
         />
-        <button
-          onClick={() => fileInputRef.current?.click()}
-          disabled={isUploading}
-          className="rounded-xl border border-slate-300 bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-50 disabled:opacity-50"
-        >
-          {isUploading
-            ? "Uploading..."
-            : resumeFileName
-              ? "Replace Resume"
-              : "Upload Resume"}
-        </button>
+        <div className="flex gap-3">
+          <button
+            onClick={() => fileInputRef.current?.click()}
+            disabled={isUploading || isDeleting}
+            className="rounded-xl border border-slate-300 bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-50 disabled:opacity-50"
+          >
+            {isUploading
+              ? "Uploading..."
+              : resumeFileName
+                ? "Replace Resume"
+                : "Upload Resume"}
+          </button>
+          {resumeFileName && (
+            <button
+              onClick={handleDelete}
+              disabled={isUploading || isDeleting}
+              className="rounded-xl border border-red-200 bg-white px-5 py-2.5 text-sm font-semibold text-red-500 transition-colors hover:bg-red-50 disabled:opacity-50"
+            >
+              {isDeleting ? "Deleting..." : "Delete Resume"}
+            </button>
+          )}
+        </div>
 
         {error && (
           <p className="mt-4 rounded-lg bg-red-50 px-4 py-2 text-sm text-red-600">
