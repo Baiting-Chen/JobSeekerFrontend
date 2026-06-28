@@ -11,9 +11,6 @@ const navItems = [
   { name: "Dashboard", href: "/" },
   { name: "Resume Scanner", href: "/resume-scanner" },
   { name: "Interview Prep", href: "/interview-prep" },
-  { name: "Cover Letters", href: "/cover-letters" },
-  { name: "Mock Interview", href: "/mock-interview" },
-  { name: "Practice Mode", href: "/practice-mode" },
   { name: "Profile", href: "/profile" },
 ];
 
@@ -26,18 +23,6 @@ const pageTitle: Record<string, { title: string; subtitle: string }> = {
   "/interview-prep": {
     title: "Interview Prep",
     subtitle: "Practice common technical questions",
-  },
-  "/cover-letters": {
-    title: "Cover Letters",
-    subtitle: "Generate tailored cover letters",
-  },
-  "/mock-interview": {
-    title: "Mock Interview",
-    subtitle: "AI-powered interview simulation",
-  },
-  "/practice-mode": {
-    title: "Practice Mode",
-    subtitle: "Sharpen your coding skills",
   },
   "/profile": { title: "Profile", subtitle: "Manage your account" },
 };
